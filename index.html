@@ -44,7 +44,7 @@
   </style>
 </head>
 <body>
-  <h2>🔢 Generator</h2>
+  <h2>🔢 Generator 2026</h2>
 
   <label>Bắt đầu kỳ: <input type="number" id="startKy" value="001"></label>
   <label>Số kỳ cần tạo: <input type="number" id="soKy" value="30"></label>
@@ -1259,9 +1259,15 @@ for (const key in datasets) {
       </button>
 
       <button id="btn-${id}" onclick="copyText('${id}')">
-        Copy
+        Copy HTML
       </button>
-
+	  <button id="btnKy-${key}" onclick="copyKy('${key}')">
+	    Copy kỳ
+	  </button>
+	     
+	  <button id="btnContent-${key}" onclick="copyContent('${key}')">
+	    Copy nội dung
+	  </button>
       <br>
 
       <textarea id="${id}"></textarea>
@@ -1299,7 +1305,9 @@ for (const key in datasets) {
     return result;
   }
 const lastResultMap = {};
-const usedAnimalsMap = {}; 
+const usedAnimalsMap = {};
+const kyListMap = {};
+const contentListMap = {}; 
 function generateGeneric(key) {
   const { id, groups, format } = datasets[key];
   const separator = document.getElementById("sep-" + key).value;
@@ -1307,63 +1315,72 @@ function generateGeneric(key) {
   const start = parseInt(startStr);
   const total = parseInt(document.getElementById("soKy").value);
   const len = startStr.length;
-const NO_SEP_KEYS = ["三头中特", "五尾中特", "六尾中特", "七尾中特", "无错5段", "绝杀三合", "三门中特"];
-  const effectiveSep = NO_SEP_KEYS.includes(key) ? "" : separator;
 
-if (key === "五肖五码" || key === "天地主肖" || key === "九肖九码甲" || key === "黑白主肖" || key === "文章36码中特" || key === "琴棋书画主肖" || key === "文章24码特别") {
-  usedAnimalsMap[key] = new Set();
-}
-	
-	  let output = [];
-	  let lastJian = null;
-	  for (let i = 0; i < total; i++) {
-	    let kyNum = start + (total - 1 - i);
-	    let ky = String(kyNum).padStart(len, "0");
-	
-		let picks;
+
+  if (key === "五肖五码" || key === "天地主肖" || key === "九肖九码甲" || key === "黑白主肖" || key === "文章36码中特" || key === "琴棋书画主肖" || key === "文章24码特别") {
+    usedAnimalsMap[key] = new Set();
+  }
+
+  kyListMap[key] = [];
+  contentListMap[key] = [];
+
+  let output = [];
+  for (let i = 0; i < total; i++) {
+    let kyNum = start + (total - 1 - i);
+    let ky = String(kyNum).padStart(len, "0");
+
+    kyListMap[key].push(ky);
+
+    let html = "";
+    let picks;
+
     if (key === "文章36码中特" || key === "文章24码特别") {
-      output.push(format(ky));
+      html = format(ky);
+      output.push(html);
+      contentListMap[key].push(""); // 2 mục này không có 【...】 dạng chuỗi
     }
     else if (key === "精选24码") {
-		  // trả về mảng số
-		  picks = groups.flatMap(g => {
-		    let picked = chonNgauNhien(g.data, g.count);
-		    if (g.sort) picked.sort((a, b) => a - b);
-		    return picked; // ❌ KHÔNG join ở đây
-		  });
-		  output.push(format(ky, picks, separator)); // truyền thêm separator
-		} else {
-	      // các mục khác giữ nguyên
-		let currentKey;
+      picks = groups.flatMap(g => {
+        let picked = chonNgauNhien(g.data, g.count);
+        if (g.sort) picked.sort((a, b) => a - b);
+        return picked;
+      });
+      html = format(ky, picks, separator);
+      output.push(html);
+      contentListMap[key].push(picks.join(" "));
+    }
+    else {
+      let currentKey;
+      do {
+        picks = groups.map(g => {
+          let picked = chonNgauNhien(g.data, g.count);
+          if (g.sort) picked.sort((a, b) => a - b);
+          return picked.join(separator);
+        });
+        currentKey = JSON.stringify(picks);
+      } while (currentKey === lastResultMap[key]);
 
-		do {
+      lastResultMap[key] = currentKey;
+      html = format(ky, ...picks);
+      output.push(html);
 
-		  picks = groups.map(g => {
+      // ⬇️ Tách nội dung thật trong 【...】 (hoặc [...] với 绝杀10码)
+      let content = "";
+      const match = html.match(/【([^【】]+)】/g);
+      if (match) {
+        content = match.map(m => m.slice(1, -1)).join(" ");
+      } else {
+        // fallback: lấy [...] cho 绝杀10码
+        const match2 = html.match(/\[([^\[\]]+)\]/g);
+        if (match2) content = match2.map(m => m.slice(1, -1)).join(" ");
+      }
+      content = content.replace(/\s+/g, " ").trim(); // bỏ khoảng trắng dư
+      contentListMap[key].push(content);
+    }
+  }
 
-			let picked = chonNgauNhien(
-			  g.data,
-			  g.count
-			);
-
-			if (g.sort) {
-			  picked.sort((a, b) => a - b);
-			}
-
-			return picked.join(separator);
-
-		  });
-
-		  currentKey = JSON.stringify(picks);
-
-		} while (currentKey === lastResultMap[key]);
-
-		lastResultMap[key] = currentKey;
-
-		output.push(format(ky, ...picks));
-	    }
-	  }
-	  document.getElementById(id).value = output.join("").trim();
-	}
+  document.getElementById(id).value = output.join("").trim();
+}
 
   function copyText(id) {
     const el = document.getElementById(id);
@@ -1384,7 +1401,37 @@ if (key === "五肖五码" || key === "天地主肖" || key === "九肖九码甲
       }, 800);
     }
   }
+function copyKy(key) {
+  const el = document.getElementById("btnKy-" + key);
+  const text = (kyListMap[key] || []).join("\n\n");
 
+  navigator.clipboard.writeText(text).then(() => {
+    if (el) {
+      el.innerHTML = "✅";
+      el.style.backgroundColor = "#c8f7c5";
+      setTimeout(() => {
+        el.innerHTML = "Copy kỳ";
+        el.style.backgroundColor = "";
+      }, 800);
+    }
+  });
+}
+
+function copyContent(key) {
+  const el = document.getElementById("btnContent-" + key);
+  const text = (contentListMap[key] || []).join("\n\n");
+
+  navigator.clipboard.writeText(text).then(() => {
+    if (el) {
+      el.innerHTML = "✅";
+      el.style.backgroundColor = "#c8f7c5";
+      setTimeout(() => {
+        el.innerHTML = "Copy nội dung";
+        el.style.backgroundColor = "";
+      }, 800);
+    }
+  });
+}
 function showSection() {
   const selected = document.getElementById("selectMenu").value;
 
