@@ -96,7 +96,7 @@ const TIANXIAO = ["龙","兔","牛","马","猴","猪"];   // 天肖
 const DIXIAO   = ["鼠","虎","蛇","羊","鸡","狗"];   // 地肖
 const HEIXIAO = ["兔","龙","蛇","马","羊","猴"];   // 黑肖
 const BAIXIAO = ["鼠","牛","鸡","虎","狗","猪"];   // 白肖
-  const datasets = {
+const datasets = {
     绝杀10码: {
       id: "output绝杀10码",
       title: "绝杀10码",
@@ -544,7 +544,7 @@ const BAIXIAO = ["鼠","牛","鸡","虎","狗","猪"];   // 白肖
       id: "output三字平特",
       title: "三字平特",
       format: (ky, 三字平特) =>
-        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">{ky}期：<span style="color: rgb(22, 108, 65);">三字平特</span><span style="color: red">【${三字平特}】</span>开<span style="color: red">:？00准</span></span></p>\n<hr>\n`,
+        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期：<span style="color: rgb(22, 108, 65);">三字平特</span><span style="color: red">【${三字平特}】</span>开<span style="color: red">:？00准</span></span></p>\n<hr>\n`,
       groups: [{ data: ["马后炮","大懒猪","虎而冠","土拨鼠","金鸡奖","老母鸡","水煮蛇","牛魔王","小白兔","马大哈","锦毛鼠","打狗棒","羊皮筏","狗不理","青龙车","喜羊羊","牛鼻子","蛇含石","机灵猴","猕猴桃","斩马刀","大狼狗","老黄牛","五步蛇","米老鼠","癞皮狗","马前卒","牛脾气","金丝猴","小兔子","羊痫风","东山羊","猪牙子","黄焖鸡","大蟒蛇","虎须管","兔崽子","羊肠线","猪八戒","眼镜蛇","看门狗","大黄狗","一匹马","大青龙","坐地虎","韩擒虎","下马威","纸老虎","变色龙","龙斗士","小老鼠","大肥猪","牛鸣风","哈巴狗","铁公鸡","美猴王","牧羊人","水蛇腰","猪头肉","地头蛇","机灵兔","小白鼠","打死虎","千里马","大龙猫","马蛇大","过街鼠","烤竹鼠","孺子牛","狼狗大","笑面虎","捋虎须","下山虎","龙门阵","老虎钳","金猴子","替罪羊","羊痫羊","执耳牛","猴小子","跑龙套","马后车","鼠须管","狗腿子","猪牙","牛魔王","大懒猪","兔崽子"], count: 1 }]
     },
   天地主肖: {
@@ -601,7 +601,45 @@ const BAIXIAO = ["鼠","牛","鸡","虎","狗","猪"];   // 白肖
       { data: ["黑肖","白肖"], count: 1 }
     ]
   },
+    琴棋书画主肖: {
+      id: "output琴棋书画主肖",
+      title: "琴棋书画主肖",
+      format: (ky, 琴棋书画主肖) => {
+        const KEY = "琴棋书画主肖";
+        const MAP = {
+          琴: ["鸡", "兔", "蛇"],
+          棋: ["鼠", "牛", "狗"],
+          书: ["马", "龙", "虎"],
+          画: ["羊", "猴", "猪"],
+        };
+        const ORDER = ["琴","棋","书","画"];
 
+        // Lấy 3 mục từ engine (bỏ separator nếu có), giữ thứ tự gốc
+        const items = String(琴棋书画主肖).replace(/[^\u4e00-\u9fa5]/g, "").split("");
+        const label = items.join("");
+
+        const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        // Bốc 1 con / mục
+        const makeAnimals = () => items.map(ch => pickOne(MAP[ch]));
+
+        let animals = makeAnimals();
+        let animalKey = label + ":" + animals.join("");
+
+        // Chống trùng giữa các kỳ trong cùng 1 lần generate
+        let tries = 0;
+        while (usedAnimalsMap[KEY] && usedAnimalsMap[KEY].has(animalKey) && tries < 50) {
+          animals = makeAnimals();
+          animalKey = label + ":" + animals.join("");
+          tries++;
+        }
+        if (usedAnimalsMap[KEY]) usedAnimalsMap[KEY].add(animalKey);
+
+        const animalStr = animals.join("");
+        return `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期:<span style="color: #008000;">必开</span>【<span style="color: #ff0000;">${label}</span>】主<span style="color: #ff0000;">${animalStr}</span>开:<span style="color: #ff0000;">？00准</span></p>\n<hr>\n`;
+      },
+      groups: [{ data: ["琴","棋","书","画"], count: 3 }]
+    },
   九肖九码甲: {
     id: "output九肖九码甲",
     title: "九肖九码甲",
@@ -802,7 +840,59 @@ const BAIXIAO = ["鼠","牛","鸡","虎","狗","猪"];   // 白肖
     },
     groups: []
   },
+    文章24码特别: {
+      id: "output文章24码特别",
+      title: "24码中特",
+      format: (ky) => {
+        const KEY = "文章24码特别";
+        const ORDER = ["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
 
+        // Mỗi con bốc 2 số (không trùng toàn cục), sort tăng dần
+        const makeRow = () => {
+          const usedNums = new Set();
+          return ORDER.map(animal => {
+            const pool = ZODIAC_NUMBERS[animal];
+            const picked = [];
+            let tries = 0;
+            while (picked.length < 2 && tries < 100) {
+              const num = pool[Math.floor(Math.random() * pool.length)];
+              if (!usedNums.has(num)) {
+                usedNums.add(num);
+                picked.push(num);
+              }
+              tries++;
+            }
+            picked.sort((a, b) => a - b);
+            return picked; // [num1, num2] theo đúng cột con vật
+          });
+        };
+
+        // Sinh bộ số + chống trùng giữa các kỳ
+        let rows = makeRow();
+        let rowKey = rows.map(r => r.join("-")).join("|");
+
+        let tries = 0;
+        while (usedAnimalsMap[KEY] && usedAnimalsMap[KEY].has(rowKey) && tries < 100) {
+          rows = makeRow();
+          rowKey = rows.map(r => r.join("-")).join("|");
+          tries++;
+        }
+        if (usedAnimalsMap[KEY]) usedAnimalsMap[KEY].add(rowKey);
+
+        // Build HTML
+        const fmt = n => String(n).padStart(2, "0");
+        const headCells  = ORDER.map(a => `<th>${a}</th>`).join("");
+        const row1Cells  = rows.map(r => `<td>${fmt(r[0])}</td>`).join("");
+        const row2Cells  = rows.map(r => `<td>${fmt(r[1])}</td>`).join("");
+
+        return `<tr><td colspan="12" class="title">${String(ky).padStart(3,'0')}期: <span class="green">【24码中特】</span> 特开:<span class="red">？00</span>准</td></tr>` +
+               `<tr>${headCells}</tr>` +
+               `<tr>${row1Cells}</tr>` +
+               `<tr>${row2Cells}
+</tr>\n`;
+      },
+      groups: []
+    },
     三头中特: {
       id: "output三头中特",
       title: "三头中特",
@@ -814,21 +904,21 @@ const BAIXIAO = ["鼠","牛","鸡","虎","狗","猪"];   // 白肖
       id: "output五尾中特",
       title: "五尾中特",
       format: (ky, 五尾中特) =>
-        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期：五尾中特<span style="color:#ff0000">【${五尾中特}】</span><span style="color:#0000FF">开</span><span style="color:#ff0000">:？00准</span></p>\n<hr>\n`,
+        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期：五尾中特<span style="color:#ff0000">【${五尾中特}尾】</span><span style="color:#0000FF">开</span><span style="color:#ff0000">:？00准</span></p>\n<hr>\n`,
       groups: [{ data: [0,1,2,3,4,5,6,7,8,9], count: 5, sort: true }]
     },
     六尾中特: {
       id: "output六尾中特",
       title: "六尾中特",
       format: (ky, 六尾中特) =>
-        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期：六尾中特<span style="color:#ff0000">【${六尾中特}】</span><span style="color:#0000FF">开</span><span style="color:#ff0000">:？00准</span></p>\n<hr>\n`,
+        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期：六尾中特<span style="color:#ff0000">【${六尾中特}尾】</span><span style="color:#0000FF">开</span><span style="color:#ff0000">:？00准</span></p>\n<hr>\n`,
       groups: [{ data: [0,1,2,3,4,5,6,7,8,9], count: 6, sort: true }]
     },
     七尾中特: {
       id: "output七尾中特",
       title: "七尾中特",
       format: (ky, 七尾中特) =>
-        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期：七尾中特<span style="color:#ff0000">【${七尾中特}】</span><span style="color:#0000FF">开</span><span style="color:#ff0000">:？00准</span></p>\n<hr>\n`,
+        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期：七尾中特<span style="color:#ff0000">【${七尾中特}尾】</span><span style="color:#0000FF">开</span><span style="color:#ff0000">:？00准</span></p>\n<hr>\n`,
       groups: [{ data: [0,1,2,3,4,5,6,7,8,9], count: 7, sort: true }]
     },
     五肖五码: {
@@ -879,7 +969,7 @@ const BAIXIAO = ["鼠","牛","鸡","虎","狗","猪"];   // 白肖
       id: "output无错5段",
       title: "无错5段",
       format: (ky, 无错5段) =>
-        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期:无错⑤段<span style="color: #ff0000">【${无错5段}】</span>开:<span style="color:#ff0000">？00准</span></span></p>\n<hr>\n`,
+        `<p style="font-size: 13pt; line-height: 40px; color: #555555;">${String(ky).padStart(3,'0')}期:无错⑤段<span style="color: #ff0000">【${无错5段}段】</span>开:<span style="color:#ff0000">？00准</span></span></p>\n<hr>\n`,
       groups: [{ data: [1,2,3,4,5,6,7], count: 5, sort: true }]
     },
 	大小两肖: {
@@ -1156,6 +1246,9 @@ for (const key in datasets) {
           <option value=",">Dấu phẩy (,)</option>
           <option value="+">Dấu cộng (+)</option>
           <option value="-">Gạch ngang (-)</option>
+          <option value="头">Đầu (头)</option>
+          <option value="尾">Đuôi (头)</option>
+          <option value="段">Đoạn (段)</option>
         </select>
       </label>
 
@@ -1214,8 +1307,13 @@ function generateGeneric(key) {
   const start = parseInt(startStr);
   const total = parseInt(document.getElementById("soKy").value);
   const len = startStr.length;
+const NO_SEP_KEYS = [
+    "三头中特", "五尾中特", "六尾中特", "七尾中特",
+    "无错5段", "绝杀三合", "三门中特"
+  ];
+  const effectiveSep = NO_SEP_KEYS.includes(key) ? "" : separator;
 
-if (key === "五肖五码" || key === "天地主肖"|| key === "九肖九码甲"  || key === "黑白主肖" || key === "文章36码中特") {
+if (key === "五肖五码" || key === "天地主肖" || key === "九肖九码甲" || key === "黑白主肖" || key === "文章36码中特" || key === "琴棋书画主肖" || key === "文章24码特别") {
   usedAnimalsMap[key] = new Set();
 }
 	
@@ -1226,7 +1324,7 @@ if (key === "五肖五码" || key === "天地主肖"|| key === "九肖九码甲"
 	    let ky = String(kyNum).padStart(len, "0");
 	
 		let picks;
-    if (key === "文章36码中特") {
+    if (key === "文章36码中特" || key === "文章24码特别") {
       output.push(format(ky));
     }
     else if (key === "精选24码") {
