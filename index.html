@@ -1247,7 +1247,7 @@ for (const key in datasets) {
           <option value="+">Dấu cộng (+)</option>
           <option value="-">Gạch ngang (-)</option>
           <option value="头">Đầu (头)</option>
-          <option value="尾">Đuôi (头)</option>
+          <option value="尾">Đuôi (尾)</option>
           <option value="段">Đoạn (段)</option>
         </select>
       </label>
@@ -1307,10 +1307,7 @@ function generateGeneric(key) {
   const start = parseInt(startStr);
   const total = parseInt(document.getElementById("soKy").value);
   const len = startStr.length;
-const NO_SEP_KEYS = [
-    "三头中特", "五尾中特", "六尾中特", "七尾中特",
-    "无错5段", "绝杀三合", "三门中特"
-  ];
+const NO_SEP_KEYS = ["三头中特", "五尾中特", "六尾中特", "七尾中特", "无错5段", "绝杀三合", "三门中特"];
   const effectiveSep = NO_SEP_KEYS.includes(key) ? "" : separator;
 
 if (key === "五肖五码" || key === "天地主肖" || key === "九肖九码甲" || key === "黑白主肖" || key === "文章36码中特" || key === "琴棋书画主肖" || key === "文章24码特别") {
